@@ -1,0 +1,14 @@
+{
+  "run_name": "baseline_convnext_ed",
+  "model": "convnext_tiny",
+  "train_cohort": "ed",
+  "exclude_uncertain_train": true,
+  "img_w": 384,
+  "img_h": 640,
+  "batch": 32,
+  "epochs": 12,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "workers": 6,
+  "seed": 42
+}

@@ -1,0 +1,161 @@
+{
+  "dataset": "FracAtlas (Bangladesh, 3 hospitals, CC-BY 4.0)",
+  "internal_test": {
+    "n_studies": 869,
+    "n_pos": 403,
+    "prevalence": 0.46375143843498273,
+    "auroc": 0.9694219320759538,
+    "auroc_ci": [
+      0.9570546550106143,
+      0.9807915764823706
+    ],
+    "threshold_locked": 0.12828972884060705,
+    "sens": 0.9404466501240695,
+    "sens_ci": [
+      0.917035964977685,
+      0.9625935162094763
+    ],
+    "spec": 0.8819742489270386,
+    "spec_ci": [
+      0.8520909982830512,
+      0.9117662871600253
+    ],
+    "ppv": 0.8732718894009217,
+    "npv": 0.9448275862068966,
+    "flagged": 0.4994246260069045
+  },
+  "threshold_locked": 0.12828972884060705,
+  "calibrator": "platt",
+  "cohorts": [
+    {
+      "name": "ANA: hand",
+      "n": 1538,
+      "n_pos": 440,
+      "prev": 0.28608582574772434,
+      "auroc": 0.578884128166915,
+      "auroc_ci": [
+        0.546444633912299,
+        0.6116987364056474
+      ],
+      "ap": 0.3539512154330283,
+      "sens": 1.0,
+      "spec": 0.0,
+      "ppv": 0.28608582574772434,
+      "flagged": 1.0
+    },
+    {
+      "name": "hand & !multiscan & !hardware",
+      "n": 1404,
+      "n_pos": 363,
+      "prev": 0.25854700854700857,
+      "auroc": 0.5663102071276029,
+      "auroc_ci": [
+        0.5321394742443593,
+        0.6002328889022033
+      ],
+      "ap": 0.3060192089562538,
+      "sens": 1.0,
+      "spec": 0.0,
+      "ppv": 0.25854700854700857,
+      "flagged": 1.0
+    },
+    {
+      "name": "IKINCIL: tum vucut bolgeleri",
+      "n": 4083,
+      "n_pos": 719,
+      "prev": 0.17609600783737447,
+      "auroc": 0.5723216367692611,
+      "auroc_ci": [
+        0.5519801666851946,
+        0.5939395155463719
+      ],
+      "ap": 0.19670938195494717,
+      "sens": 0.9972183588317107,
+      "spec": 0.0023781212841854932,
+      "ppv": 0.17603731892953597,
+      "flagged": 0.9975508204751409
+    }
+  ],
+  "subgroups": [
+    {
+      "group": "frontal=frontal degil",
+      "n": 594,
+      "prev": 0.32154882154882153,
+      "auroc": 0.576299481636418
+    },
+    {
+      "group": "frontal=frontal",
+      "n": 944,
+      "prev": 0.263771186440678,
+      "auroc": 0.5765768108404843
+    },
+    {
+      "group": "lateral=lateral degil",
+      "n": 941,
+      "prev": 0.21891604675876727,
+      "auroc": 0.5312826101314312
+    },
+    {
+      "group": "lateral=lateral",
+      "n": 597,
+      "prev": 0.39195979899497485,
+      "auroc": 0.5818911728002637
+    },
+    {
+      "group": "oblique=oblique degil",
+      "n": 1398,
+      "prev": 0.2989985693848355,
+      "auroc": 0.5813592422614978
+    },
+    {
+      "group": "oblique=oblique",
+      "n": 140,
+      "prev": 0.15714285714285714,
+      "auroc": 0.575115562403698
+    },
+    {
+      "group": "landscape=dikey",
+      "n": 1116,
+      "prev": 0.3288530465949821,
+      "auroc": 0.578313318757435
+    },
+    {
+      "group": "landscape=yatay",
+      "n": 422,
+      "prev": 0.17298578199052134,
+      "auroc": 0.5603485496722533
+    },
+    {
+      "group": "hardware=implant yok",
+      "n": 1513,
+      "prev": 0.2742894910773298,
+      "auroc": 0.5832795663528431
+    },
+    {
+      "group": "multiscan=tek cekim",
+      "n": 1428,
+      "prev": 0.2710084033613445,
+      "auroc": 0.5615798762370707
+    },
+    {
+      "group": "multiscan=multiscan",
+      "n": 110,
+      "prev": 0.4818181818181818,
+      "auroc": 0.6554121151936445
+    }
+  ],
+  "exploratory_recalibration": {
+    "note": "UST SINIR gostergesi; dagitima girmez, sitede etiketli veri gerektirir",
+    "spec_at_95sens": 0.08561020036429873
+  },
+  "domain_shifts": [
+    "yas anonim: model 0-19 gordu, burada yetiskin+cocuk karisik",
+    "DICOM->JPG 8-bit, farkli pencereleme",
+    "L/R isaretci maskesi yok",
+    "%27 yatay goruntu",
+    "hand kohortu bilek+parmak; model sadece bilek gordu",
+    "kirik kutulari ~3.6x daha kucuk (onbellekte ~27px vs ~60px)",
+    "hasta/tetkik ID yok -> goruntu seviyesi degerlendirme"
+  ],
+  "seed": 42
+}

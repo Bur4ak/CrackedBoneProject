@@ -1,0 +1,83 @@
+# ============================================================
+# VERI SETLERI — asla commit edilmez (15 GB + hasta goruntusu)
+# ============================================================
+archive/
+../archive/
+fracatlas/
+../fracatlas/
+images_part*/
+folder_structure/
+dataset.csv
+*.zip
+
+# Onbellek (yeniden uretilebilir: 04_preprocess.py / 09_external_eval.py)
+bone_cache/
+*.cache/
+
+# Demo kuyrugu — GERCEK HASTA RONTGENLERI icerir.
+# 12_demo_queue.py ile saniyeler icinde yeniden uretilir.
+demo_queue/
+
+# ============================================================
+# MODEL AGIRLIKLARI
+# ConvNeXt-Tiny ~112 MB -> GitHub'in 100 MB dosya sinirini ASAR.
+# Paylasmak icin: GitHub Releases veya Git LFS.
+# ============================================================
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.joblib
+*.pkl
+
+# ============================================================
+# URETILEN INDEKSLER
+# Hepsi script'lerle yeniden uretilir; ayrica MUTLAK YOL icerirler
+# (C:\Users\<kullanici>\...) -> commit edilirse kullanici adi sizar.
+# ============================================================
+index_master.csv
+index_split.csv
+index_study.csv
+index_cache.csv
+fracatlas_index.csv
+runs/*/preds_*.csv
+
+# ============================================================
+# COMMIT EDILENLER (kucuk, raporun kaniti — kural YOK, bilerek)
+#   runs/*/log.csv
+#   runs/*/config.json
+#   runs/*/calibration.json
+#   runs/*/triage_results.json
+#   runs/*/external_results.json
+#   runs/*/figs/*.png
+#   eda/*.png
+#   *.py, README.md
+# ============================================================
+
+# ============================================================
+# PYTHON
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ============================================================
+# EDITOR / OS
+# ============================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# GIZLI BILGI
+# ============================================================
+.env
+.env.*
+secrets.json
