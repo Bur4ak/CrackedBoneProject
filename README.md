@@ -13,11 +13,12 @@ Nihai karar her zaman hekimindir.
 > | **İç test** (Graz, mühürlü) | AUROC **0,969** · duyarlılık **%94,0** · özgüllük **%88,2** |
 > | **Triyaj kazancı** | Kırıklı vaka ortalama **25,4 sıra** öne çekiliyor — teorik tavanın **%94'ü** |
 > | **%10 prevalansta** | İlk 10 okumada kırıkların **%87,3'ü** bulunuyor (FIFO: %10,1) |
+> | **Isı haritası isabeti** | Yüksek skorlu vakalarda tepe nokta **%76,3** gerçek kırık kutusunda — şansın **35 katı** |
 > | **Dış doğrulama** (FracAtlas, Bangladeş) | AUROC **0,58** — model kendi merkezinin dışına **genellenmiyor** |
 >
 > Son satır bir başarısızlık değil, projenin **ana bulgusu**. Çoğu benzer proje bu ölçümü hiç yapmaz.
 
-<sub>**EN:** A triage system that ranks pediatric wrist radiographs by fracture priority score. Not a diagnostic tool. Internal test AUROC 0.969 (sens 94.0% at locked threshold); external validation on an independent dataset from a different country drops to AUROC 0.58 — reported openly as the project's central finding.</sub>
+<sub>**EN:** A triage system that ranks pediatric wrist radiographs by fracture priority score. Not a diagnostic tool. Internal test AUROC 0.969 (sens 94.0% at a threshold locked on validation); Grad-CAM peak falls inside the true fracture box 76.3% of the time in the high-score band (chance: 1.9%); external validation on an independent dataset from a different country drops to AUROC 0.58 — reported openly as the project's central finding.</sub>
 
 ---
 
@@ -30,7 +31,8 @@ GitHub'da "MURA ile %85 doğruluk" yapan yüzlerce proje var. Bu projeyi ayıran
 | 🎯 **Duyarlılık sabitlendi** | Eşik %95 duyarlılığa göre validasyonda **kilitlendi**, test setinde asla yeniden ayarlanmadı |
 | ⏱️ **Metrik doğruluk değil, zaman** | 100 tetkiklik gece nöbeti kuyruğu simüle edildi; ölçülen şey *kazanılan zaman* |
 | 🌍 **Dış doğrulama yapıldı** | Farklı ülke/hastane/cihaz. Sonuç kötü çıktı ve **olduğu gibi raporlandı** |
-| 🔍 **Kısayollar avlandı** | Alçı, implant, L/R işaretçisi, lateralite dengesizliği — hepsi tespit edilip engellendi |
+| 🔍 **Kısayollar avlandı** | Alçı, implant, L/R işaretçisi, lateralite dengesizliği — tespit edildi ve **ablasyonla ölçüldü** |
+| 📍 **Açıklama doğrulandı** | Isı haritasının doğru bölgeyi gösterip göstermediği şans tabanına karşı ölçüldü |
 | 📉 **Hatalar analiz edildi** | Kaçırılan vakalar sınıflandırıldı, görselleriyle raporlandı |
 
 ---
@@ -63,6 +65,23 @@ Duyarlılıktaki düşüş **önceden tahmin edilmişti**: eşik validasyonda ta
 | %99,0 | 0,0608 | %46,8 | %61,6 | %74,4 |
 
 %95'ten %97,5'e çıkmak özgüllüğün dörtte birini yiyor. **%95 tercihi bu dirseğin üstünde duruyor** — keyfî değil.
+
+---
+
+### 🔢 Skor ne anlama geliyor? — ampirik bant tablosu
+
+Kalibre olasılık soyut bir sayı. Asıl anlamı, o skoru alan görüntülerde **radyoloğun ne sıklıkta kırık bildirdiği**:
+
+| Skor bandı | Görüntü | Kırıklı | Kırıksız | **Gözlenen oran** | %95 GA |
+|---|---|---|---|---|---|
+| ≥ 0,90 | 585 | 575 | 10 | **%98,3** | %96,9–99,1 |
+| 0,50 – 0,90 | 38 | 25 | 13 | %65,8 | %49,9–78,8 |
+| 0,13 – 0,50 | 111 | 45 | 66 | %40,5 | %31,9–49,8 |
+| < 0,13 | 919 | 37 | 882 | **%4,0** | %2,9–5,5 |
+
+Ayrım keskin ve monoton. Alt bant, "düşük öncelik skoru kırık olmadığı anlamına gelmez" uyarısının sayısal karşılığı: **919 görüntünün 37'sinde gerçekten kırık vardı.**
+
+Arayüz ve PDF raporu bu cümleyi her vakada gösterir — "%98,3" değil, *"bu skoru alan 585 görüntünün 575'inde radyolog kırık bildirdi."*
 
 ---
 
@@ -99,19 +118,63 @@ Mükemmel sıralama bu prevalansta ortalamayı en fazla 23,5'e indirebilir. Mode
 
 ---
 
-### 📐 Kalibrasyon
+### 📍 Isı haritası doğru yeri mi gösteriyor?
 
-Ham sigmoid çıktıları aşırı özgüvenli. Üç yöntem 5-katlı CV ile **out-of-fold** karşılaştırıldı:
+Arayüz kutu çiziyor — ama gerçekten kırığın olduğu yeri mi işaretliyor? Ölçüldü.
+**Metrik:** ısı haritasının tepe noktası, radyoloğun çizdiği kırık kutusunun içine düşüyor mu?
 
-![Güvenilirlik diyagramı](runs/baseline_convnext_ed/figs/08_reliability.png)
+**Şans tabanı kritik:** kırık kutuları görüntünün ortalama **%1,9'unu** kaplar. Bu taban olmadan hiçbir isabet oranı yorumlanamaz.
 
-| Yöntem | OOF ECE | Brier | AUROC | Benzersiz skor |
-|---|---|---|---|---|
-| Ham | 0,0494 | 0,0569 | 0,9755 | 284/868 |
-| **Platt** ✅ | 0,0300 | 0,0527 | 0,9748 | **566/868** |
-| Isotonic | **0,0172** | **0,0494** | 0,9701 | ⚠️ **49/868** |
+![Lokalizasyon isabeti](runs/baseline_convnext_ed/figs/19_localization.png)
 
-Isotonic daha iyi kalibre ediyor **ama** 868 tetkiki 49 farklı skora eziyor — sıralı kuyrukta bu "önceliği eşit" demek. Ürün sıralama olduğu için **Platt seçildi: kalibrasyondan biraz feda edip sıralamayı koruyoruz.**
+| Skor bandı | n | Tam isabet | Gevşek (%25 genişletilmiş) |
+|---|---|---|---|
+| **≥ 0,90** | 608 | **%76,3** | **%94,7** |
+| 0,50–0,90 | 13 | %15,4 | %38,5 |
+| 0,13–0,50 | 15 | %26,7 | %40,0 |
+| < 0,13 (kaçan) | 70 | %4,3 | %4,3 |
+
+**Genel: %67,0 tam isabet — şansın 35 katı.**
+
+İki bulgu önemli:
+
+1. **Kutu, güvenilmesi gereken yerde güvenilir.** Kuyruğun tepesindeki vakalarda tepe nokta dört seferde üçünde gerçek kırığın *içine*, yirmi seferde on dokuzunda yakınına düşüyor.
+2. **Açıklama, tahminle birlikte çöküyor.** Model kırığı bulamadığında (skor < 0,13) isabet %4,3 — şans seviyesi. Yani sistem yanlış bir yeri kendinden emin şekilde işaretlemiyor. Bir açıklanabilirlik yönteminden istenen davranış tam olarak budur.
+
+![Lokalizasyon örnekleri](runs/baseline_convnext_ed/figs/20_loc_examples.png)
+
+Alt sıradaki "ıska"ların çoğunda tepe nokta kutunun **hemen kenarında** — yanlış anatomide değil, sınırın birkaç piksel dışında. Gevşek isabetin %94,7'ye fırlaması bunu doğruluyor.
+
+**Bu ölçüm bir ürün kararına dönüştü:** arayüz artık skor eşiğin altındaysa **kutu göstermiyor**, "model belirgin bir odak bulamadı" yazıyor.
+
+---
+
+### 🧪 Alçı kısayolu — ablasyon (tahmin tutmadı)
+
+**İddia:** *"Alçılı görüntülerle eğitseydik model 'alçı görürsem kırık de' kısayolunu öğrenirdi."*
+Aynı mimari/hiperparametre/seed ile tüm veriyle (13.897 görüntü, ED kohortunun 1,93 katı) ikinci bir model eğitilip aynı ED test setinde karşılaştırıldı.
+
+| ED test seti | ED kohortu ile eğitilen | Tüm veri ile eğitilen |
+|---|---|---|
+| AUROC (görüntü) | 0,9649 | **0,9699** |
+| AUROC (tetkik) | 0,9694 | 0,9701 |
+
+**İddia desteklenmedi.** Fark, test AUROC'unun güven aralığının (±0,012) çok altında — pratikte eşitler. Alçılı veri modeli bozmuyor.
+
+**Ama kısayol sondası bambaşka bir şey buldu:**
+
+![Alçı ablasyonu](runs/baseline_convnext_ed/figs/18_ablation.png)
+
+| Kırıksız görüntülerde ortanca skor | n | ED modeli | Tüm veri modeli |
+|---|---|---|---|
+| alçısız & kırıksız | 977 | 0,012 | 0,023 |
+| **ALÇILI & kırıksız** | 38 | **0,856** | **0,989** |
+
+**Her iki model de alçılı-kırıksız görüntülere neredeyse kesin "kırık" diyor.** Tüm veri modeli için bu beklenen (eğitimde alçılıların %95,9'u kırıklıydı). ED modeli hiç alçı görmediği halde 0,856 veriyor — kısayolu öğrenmemiş ama alçılı görüntü onun için **dağılım dışı**.
+
+**Sonuç bir dağıtım gereksinimi:** gerçek bir acil servis kuyruğuna takip çekimleri karışır ve karıştığında sistem onları tepeye koyar — zaten teşhis almış hastalar acil vakaların önüne geçer. **Kuyruğa girmeden önce `initial_exam` filtresi veya alçı sınıflandırıcısı ile ayıklanmalıdır.**
+
+*(38 alçılı-kırıksız görüntü az; etki büyük olduğu için anlamlı ama tek başına dayanak değil.)*
 
 ---
 
@@ -128,6 +191,22 @@ Isotonic daha iyi kalibre ediyor **ama** 868 tetkiki 49 farklı skora eziyor —
 **15 kat zenginleşme:** model, radyoloğun da emin olamadığı vakalarda tereddüt ediyor. Hatalar rastgele değil.
 
 Başlangıçtaki hipotez — *"küçük kırıkları kaçırıyoruzdur"* — **veriyle çürütüldü**: kutu boyutu iki grupta aynı.
+
+---
+
+### 📐 Kalibrasyon
+
+Ham sigmoid çıktıları aşırı özgüvenli. Üç yöntem 5-katlı CV ile **out-of-fold** karşılaştırıldı:
+
+![Güvenilirlik diyagramı](runs/baseline_convnext_ed/figs/08_reliability.png)
+
+| Yöntem | OOF ECE | Brier | AUROC | Benzersiz skor |
+|---|---|---|---|---|
+| Ham | 0,0494 | 0,0569 | 0,9755 | 284/868 |
+| **Platt** ✅ | 0,0300 | 0,0527 | 0,9748 | **566/868** |
+| Isotonic | **0,0172** | **0,0494** | 0,9701 | ⚠️ **49/868** |
+
+Isotonic daha iyi kalibre ediyor **ama** 868 tetkiki 49 farklı skora eziyor — sıralı kuyrukta bu "önceliği eşit" demek. Ürün sıralama olduğu için **Platt seçildi: kalibrasyondan biraz feda edip sıralamayı koruyoruz.**
 
 ---
 
@@ -195,13 +274,15 @@ Format değişkenlerinin hepsi sıfıra yakın → **ön işleme sahte sinyal ü
 ### FracAtlas — dış doğrulama, eğitimde ASLA kullanılmadı
 [Figshare](https://doi.org/10.6084/m9.figshare.22363012) · 4.083 görüntü · 717 kırıklı · Bangladeş · CC-BY 4.0
 
-### ED kohortu — neden gerekli
+### ED kohortu
 
-Tüm veride kırık oranı %66,7, ama bu acil servis dağılımı değil: verinin yarısı takip çekimi ve **alçılı görüntülerin %95,9'u kırıklı.** Model "alçı görürsem kırık de" kısayolunu öğrenebilirdi.
+Tüm veride kırık oranı %66,7, ama bu acil servis dağılımı değil: verinin yarısı takip çekimi ve **alçılı görüntülerin %95,9'u kırıklı.**
 
 ```
 initial_exam = 1  &  cast = 0  &  metal = 0   →   10.842 görüntü, prevalans %42,0
 ```
+
+Ablasyon (yukarıda) bu kohortun doğruluk kazandırmadığını ama geçerlilik alanını net tanımladığını gösterdi.
 
 ---
 
@@ -216,6 +297,7 @@ initial_exam = 1  &  cast = 0  &  metal = 0   →   10.842 görüntü, prevalans
 | **`text` maskeleme + hflip** | Kırıklıların %57,6'sı sol bilek → gömülü L/R harfi bedava sinyal olurdu. Çift kilit |
 | **`diagnosis_uncertain` eğitimden çıkarıldı**, val/test'te kaldı | Radyoloğun emin olamadığı 0'lar kaçırılmış silik kırık olabilir; modele "kesin sağlam" öğretmek %95 duyarlılık hedefinin tersine iter |
 | **Label smoothing YOK** | Kalibrasyon açıkça yapılıyor; smoothing olasılıkları yapay olarak 0,5'e çeker |
+| **Eşik altında kutu gösterilmiyor** | Ölçüm: o bantta isabet %4,3 = şans seviyesi. Güvenilmeyecek bir açıklamayı göstermemek daha dürüst |
 
 **Model:** ConvNeXt-Tiny (timm, ImageNet ön-eğitimli, `in_chans=1`), 384×640, AdamW, 12 epoch, bf16 autocast.
 
@@ -231,9 +313,13 @@ Kırık kutu merkezleri: projeksiyon 1'de iki tepe (radius + ulna yan yana), pro
 streamlit run 11_app.py
 ```
 
-Röntgenler yüklenir → öncelik skoruna göre sıralı kuyruk → her vakada ilgi bölgesi kutusu + ısı haritası → tek tuşla PDF rapor.
+Röntgenler yüklenir → öncelik skoruna göre sıralı kuyruk → her vakada ampirik oran, ilgi bölgesi kutusu ve ısı haritası → tek tuşla PDF rapor.
 
-**Örnek çalıştırma** (12 tetkiklik test kuyruğu, `12_demo_queue.py` ile üretildi):
+**PDF raporu:** kapak sayfası, skor çubuklu özet tablo, vaka başına sayfa, sonda metodoloji eki (bant tablosu, doğrulama, sınırlar). Tamamen **deterministik** — aynı girdi her zaman aynı raporu üretir.
+
+**Opsiyonel yapay zekâ açıklaması (Ollama, yerel):** kullanıcı skorların ne anlama geldiğini sorabilir. Model **röntgeni görmez**, yalnızca ölçülmüş sayıları okur; tanı ifadesi, anatomi tarifi ve tedavi tavsiyesi istem düzeyinde yasaklanmıştır. PDF rapora dahil edilmez.
+
+**Örnek çalıştırma** (12 tetkiklik test kuyruğu, `12_demo_queue.py`):
 
 ```
 #   Skor    Gerçek    Dosya
@@ -289,6 +375,9 @@ python 07_triage_sim.py        # mühürlü test + kuyruk simülasyonu
 python 08_external_fracatlas.py
 python 09_external_eval.py     # dış doğrulama
 python 10_domain_gap.py        # alan farkı teşhisi
+python 13_ablation.py          # alçı kısayolu ablasyonu (~13 dk)
+python 14_localization.py      # ısı haritası isabeti (~2 dk)
+python 15_band_stats.py        # ampirik bant oranları
 python 12_demo_queue.py        # demo kuyruğu hazırla
 streamlit run 11_app.py        # arayüz
 ```
@@ -302,16 +391,22 @@ streamlit run 11_app.py        # arayüz
 
 ```
 CrackedBoneProject/
-├── 00_explore.py … 12_demo_queue.py    ardışık işlem hattı
+├── 00_explore.py … 10_domain_gap.py    ardışık işlem hattı
+├── 13_ablation.py, 14_localization.py, 15_band_stats.py
+├── 12_demo_queue.py                    adil test kuyruğu üretici
 ├── calib.py                            kalibratör sınıfları (ortak modül)
 ├── 11_app.py                           Streamlit arayüzü + PDF rapor
 ├── eda/                                01–07 keşif görselleri
-└── runs/baseline_convnext_ed/
-    ├── log.csv, config.json
-    ├── calibration.json                kalibratör parametreleri + eşik
-    ├── triage_results.json
-    ├── external_results.json
-    └── figs/                           08–17 sonuç görselleri
+└── runs/
+    ├── ablation_results.json
+    └── baseline_convnext_ed/
+        ├── log.csv, config.json
+        ├── calibration.json            kalibratör parametreleri + eşik
+        ├── band_stats.json             ampirik bant oranları
+        ├── localization.json           ısı haritası isabeti
+        ├── triage_results.json
+        ├── external_results.json
+        └── figs/                       08–20 sonuç görselleri
 ```
 
 ---
@@ -320,9 +415,10 @@ CrackedBoneProject/
 
 - **Kapsam:** yalnızca 0–19 yaş çocuk el bileği. Yetişkin, kalça, omuz, bacak için **geçerli değil**
 - **Tek merkez:** Graz/Avusturya, ağırlıklı Siemens. Dış doğrulama başarısız oldu (yukarıda)
+- **Alçılı/implantlı takip çekimleri geçerlilik alanı dışında.** Ölçüldü: her iki model de bu görüntülere yüksek skor veriyor. Kuyruğa girmeden ayıklanmalıdır
 - **Açık büyüme plakaları** kırığa benzer; yetişkin anatomisinde davranış bilinmiyor
 - **bf16 niceleme:** logitler bfloat16'da hesaplandığı için 869 tetkikte 275 benzersiz skor; en büyük plato 16 tetkik (kuyruğun tepesinde, etkisi sınırlı)
-- **Isı haritası** 12×20'lik kaba bir Grad-CAM'den geliyor. Kutu, kırığın yerini **işaretlemez** — modelin baktığı bölgeyi gösterir. Lokalizasyon isabeti **ölçülmedi**
+- **Isı haritası** 12×20'lik kaba bir Grad-CAM'dir; kırığın yerini işaretlemez, modelin baktığı bölgeyi gösterir. İsabet ölçüldü (%76,3 yüksek bantta) ama düşük bantta şans seviyesindedir
 - **Simülasyon varsayımları:** sabit okuma süresi, kesintisiz kuyruk, FIFO = rastgele sıra. Model klinik bağlamı (mekanizma, muayene bulgusu) görmüyor; gerçek hekim görür
 
 ---
@@ -331,9 +427,10 @@ CrackedBoneProject/
 
 - Bu sistem **teşhis koymaz** ve hekimin yerine geçmez
 - Çıktı **"öncelik skoru"** olarak adlandırılır, "kırık var" olarak değil
-- Düşük öncelik skoru kırık olmadığı anlamına gelmez (test NPV: %94,5)
+- Düşük öncelik skoru kırık olmadığı anlamına gelmez — ölçüldü: en düşük bantta **%4,0** kırık var
 - Kaçırılan vakalar gizlenmez, analiz edilip raporlanır
 - Veri setinin sınırları her raporda ve arayüzde açıkça belirtilir
+- Yapay zekâ açıklaması röntgene erişemez ve tanı ifadesi kullanamaz
 
 ---
 
