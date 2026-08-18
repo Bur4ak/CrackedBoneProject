@@ -1,3 +1,9 @@
+<div align="right">
+
+**🇹🇷 Türkçe** · [🇬🇧 English](README.en.md)
+
+</div>
+
 # 🦴 Acil Servis Röntgen Triyaj Asistanı
 
 **Çocuk el bileği röntgenlerinde kırık için öncelik skoru üreten bir triyaj sistemi.**
