@@ -318,7 +318,7 @@ def bar(p, thr, col, w=64 * mm, h=5.5 * mm):
     return d
 
 
-def build_pdf(cases, thr, F_):
+def build_pdf(cases, thr, F_, label=""):
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, title="Röntgen Triyaj Raporu",
                             author="Röntgen Triyaj Asistanı",
@@ -349,12 +349,14 @@ def build_pdf(cases, thr, F_):
     S.append(Paragraph("RÖNTGEN TRİYAJ RAPORU", h1))
     S.append(Paragraph("Öncelik sıralaması — karar destek çıktısı", body))
     S.append(Spacer(1, 6 * mm))
-    meta = Table([["Oluşturma", f"{datetime.now():%d.%m.%Y %H:%M}"],
-                  ["Tetkik sayısı", str(len(cases))],
+    meta_rows = [["Oluşturma", f"{datetime.now():%d.%m.%Y %H:%M}"]]
+    if label:
+        meta_rows.append(["Etiket", label])
+    meta_rows += [["Tetkik sayısı", str(len(cases))],
                   ["Eşik üstü", f"{hi} ({100*hi/max(len(cases),1):.0f}%)"],
                   ["Karar eşiği", f"{thr:.4f}"],
-                  ["Model", "ConvNeXt-Tiny · GRAZPEDWRI-DX"]],
-                 colWidths=[38 * mm, 62 * mm])
+                  ["Model", "ConvNeXt-Tiny · GRAZPEDWRI-DX"]]
+    meta = Table(meta_rows, colWidths=[38 * mm, 62 * mm])
     meta.setStyle(TableStyle([
         ("FONTNAME", (0, 0), (0, -1), FONT_B), ("FONTNAME", (1, 0), (1, -1), FONT),
         ("FONTSIZE", (0, 0), (-1, -1), 8.6),
@@ -668,10 +670,23 @@ if files:
         c3.metric("Güçlü odak", sum(1 for c in cases if c["fk"] == "strong"))
         c4.metric("En yüksek skor", f"{cases[0]['p']:.3f}")
 
-        st.download_button("📄 PDF raporu indir", build_pdf(cases, THR, F_),
-                           file_name=f"triyaj_raporu_{datetime.now():%Y%m%d_%H%M}.pdf",
-                           mime="application/pdf", type="primary",
-                           use_container_width=True)
+        # ---- rapor etiketi: dosya adina ve PDF kapagina yazilir ----
+        # Tarih formati YYYY-AA-GG: klasorde alfabetik siralama = tarih sirasi.
+        default_lbl = Path(cases[0]["name"]).stem[:40] if len(cases) == 1 else ""
+        lc, bc = st.columns([2, 1])
+        etiket = lc.text_input(
+            "Rapor etiketi — hasta/vaka no, nöbet adı (dosya adına ve rapor kapağına yazılır)",
+            value=default_lbl, placeholder="örn. gece-nobeti / vaka-1042")
+        safe = "".join(ch for ch in etiket.strip()
+                       if ch.isalnum() or ch in "-_ ").strip().replace(" ", "-")[:50]
+        fname = (f"triyaj_{datetime.now():%Y-%m-%d_%H%M}"
+                 + (f"_{safe}" if safe else "") + ".pdf")
+        bc.markdown("<div style='height:1.9rem'></div>", unsafe_allow_html=True)
+        bc.download_button("📄 PDF raporu indir",
+                           build_pdf(cases, THR, F_, etiket.strip()),
+                           file_name=fname, mime="application/pdf",
+                           type="primary", use_container_width=True)
+        st.caption(f"Dosya adı: `{fname}`")
 
         st.markdown('<div class="sec">Öncelik kuyruğu</div>', unsafe_allow_html=True)
         st.markdown(f"""<div class="legend">
