@@ -1,0 +1,21 @@
+# Python 3.13 ile test edildi. Surumler "en az" olarak verildi (calisan kurulum: sag taraf).
+#
+# torch / torchvision CUDA derlemesi icin once su komut calistirilmali
+# (RTX 50 serisi / sm_120 icin cu128 sart):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# Ardindan:
+#   pip install -r requirements.txt
+
+torch>=2.5            # 2.11.0+cu128
+torchvision>=0.20     # 0.26.0+cu128
+timm>=1.0             # 1.0.28
+numpy>=2.0            # 2.2.6
+pandas>=2.2           # 2.3.3
+scikit-learn>=1.5     # 1.7.2
+scipy>=1.14           # 1.16.3
+pillow>=10.0          # 12.2.0
+matplotlib>=3.9       # 3.10.7
+joblib>=1.4           # 1.5.2
+streamlit>=1.40       # 1.61.1
+reportlab>=4.0        # 4.4.7
+requests>=2.32        # 2.34.2  (11_app.py — opsiyonel Ollama istemcisi)

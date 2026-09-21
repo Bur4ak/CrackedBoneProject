@@ -315,7 +315,7 @@ Top row Graz (training), bottom row FracAtlas. **They are not looking at the sam
 
 ### GRAZPEDWRI-DX — train / validation / test
 [Figshare](https://doi.org/10.6084/m9.figshare.14825193) · 20,327 images · 10,699 studies ·
-6,091 patients · Graz, Austria
+6,091 patients · Graz, Austria · CC-BY 4.0
 
 - **Label verification:** the YOLO `fracture` boxes and the CSV `fracture_visible` field agree
   **100%** (6,777 negative / 13,550 positive, not a single mismatch)
@@ -412,7 +412,7 @@ patient's general appearance.
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-pip install timm pandas scikit-learn scipy pillow matplotlib joblib streamlit reportlab
+pip install -r requirements.txt
 ```
 
 > RTX 50-series cards (Blackwell, `sm_120`) require the **cu128** build; otherwise you get
@@ -462,6 +462,7 @@ CrackedBoneProject/
 ├── 12_demo_queue.py                    fair test-queue builder
 ├── calib.py                            calibrator classes (shared module)
 ├── 11_app.py                           Streamlit interface + PDF report
+├── requirements.txt, LICENSE (MIT)
 ├── eda/                                exploration figures 01–07
 └── runs/
     ├── ablation_results.json
@@ -510,8 +511,21 @@ CrackedBoneProject/
 ## 📚 Citation
 
 **GRAZPEDWRI-DX** — Nagy, E. et al. *A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX)
-for machine learning.* Scientific Data 9, 222 (2022).
+for machine learning.* Scientific Data 9, 222 (2022). CC-BY 4.0.
 
 **FracAtlas** — Abedeen, I. et al. *FracAtlas: A Dataset for Fracture Classification,
 Localization and Segmentation of Musculoskeletal Radiographs.* Scientific Data 10, 521
 (2023). CC-BY 4.0.
+
+---
+
+## 📄 License
+
+The code is released under the **MIT** license — see [LICENSE](LICENSE).
+
+Radiographs shown in the figures come from the two datasets above; both are licensed
+**CC-BY 4.0** and were published in anonymised form. The datasets themselves are **not**
+included in this repository; download them from the Figshare links.
+
+> ⚠️ This software is a research / portfolio project. It is **not a medical device**, has not
+> been approved for clinical use, and does not replace clinical judgement.

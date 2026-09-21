@@ -270,7 +270,7 @@ Format değişkenlerinin hepsi sıfıra yakın → **ön işleme sahte sinyal ü
 ## 📁 Veri
 
 ### GRAZPEDWRI-DX — eğitim/validasyon/test
-[Figshare](https://doi.org/10.6084/m9.figshare.14825193) · 20.327 görüntü · 10.699 tetkik · 6.091 hasta · Graz/Avusturya
+[Figshare](https://doi.org/10.6084/m9.figshare.14825193) · 20.327 görüntü · 10.699 tetkik · 6.091 hasta · Graz/Avusturya · CC-BY 4.0
 
 - **Etiket doğrulaması:** YOLO `fracture` kutuları ile CSV `fracture_visible` **%100 uyumlu** (6.777 negatif / 13.550 pozitif, tek uyuşmazlık yok)
 - **Sınıf indeksi:** `fracture = 3` — 0 değil (`boneanomaly, bonelesion, foreignbody, fracture, metal, …`)
@@ -352,7 +352,7 @@ Model hastanın genel görünümünden değil, **görüntüden** karar veriyor.
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-pip install timm pandas scikit-learn scipy pillow matplotlib joblib streamlit reportlab
+pip install -r requirements.txt
 ```
 
 > RTX 50 serisi (Blackwell, `sm_120`) **cu128** derlemesi gerektirir; aksi halde
@@ -402,6 +402,7 @@ CrackedBoneProject/
 ├── 12_demo_queue.py                    adil test kuyruğu üretici
 ├── calib.py                            kalibratör sınıfları (ortak modül)
 ├── 11_app.py                           Streamlit arayüzü + PDF rapor
+├── requirements.txt, LICENSE (MIT)
 ├── eda/                                01–07 keşif görselleri
 └── runs/
     ├── ablation_results.json
@@ -442,6 +443,16 @@ CrackedBoneProject/
 
 ## 📚 Atıf
 
-**GRAZPEDWRI-DX** — Nagy, E. et al. *A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning.* Scientific Data 9, 222 (2022).
+**GRAZPEDWRI-DX** — Nagy, E. et al. *A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning.* Scientific Data 9, 222 (2022). CC-BY 4.0.
 
 **FracAtlas** — Abedeen, I. et al. *FracAtlas: A Dataset for Fracture Classification, Localization and Segmentation of Musculoskeletal Radiographs.* Scientific Data 10, 521 (2023). CC-BY 4.0.
+
+---
+
+## 📄 Lisans
+
+Kod **MIT** lisansıyla dağıtılır — bkz. [LICENSE](LICENSE).
+
+Figürlerdeki röntgen görüntüleri yukarıdaki iki veri setinden alınmıştır; ikisi de **CC-BY 4.0** lisanslıdır ve anonimleştirilmiş olarak yayımlanmıştır. Veri setlerinin kendisi bu repoda **yer almaz**; ilgili Figshare bağlantılarından indirilmelidir.
+
+> ⚠️ Bu yazılım bir araştırma/portföy projesidir. **Tıbbi cihaz değildir**, klinik kullanım için onaylanmamıştır ve hekim kararının yerine geçmez.
