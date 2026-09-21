@@ -68,6 +68,21 @@ html, body, [class*="css"] { font-family:'Inter',sans-serif; }
 #MainMenu, footer, header { visibility:hidden; }
 .block-container { padding-top:1.2rem; max-width:1140px; }
 
+/* ---------- yan panel ac/kapa ----------
+   Streamlit'in "paneli ac" butonu header icinde; header gizlenince o da
+   kayboluyor ve kapanan panel bir daha acilamiyordu. Butonu tek basina
+   gorunur yap, sol uste sabitle ve "Panel" etiketiyle belirginlestir. */
+header [data-testid="stExpandSidebarButton"] {
+  visibility:visible; position:fixed; top:.7rem; left:.7rem; z-index:1000;
+  width:auto; height:2.2rem; padding:0 .85rem 0 .55rem; border-radius:999px;
+  background:#16404d; color:#eef6f8; border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 4px 14px rgba(11,26,32,.35); display:flex; align-items:center;
+  gap:.25rem; }
+header [data-testid="stExpandSidebarButton"]:hover { background:#22697c; }
+header [data-testid="stExpandSidebarButton"] span { color:#eef6f8 !important; }
+header [data-testid="stExpandSidebarButton"]::after {
+  content:"Panel"; font-size:.78rem; font-weight:600; letter-spacing:.02em; }
+
 /* ---------- hero ---------- */
 .hero { background:linear-gradient(135deg,#0b1a20 0%,#16404d 48%,#22697c 100%);
   border-radius:22px; padding:2.6rem 2.4rem; margin-bottom:1.4rem; color:#eef6f8;

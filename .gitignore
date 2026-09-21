@@ -81,3 +81,5 @@ desktop.ini
 .env
 .env.*
 secrets.json
+# Claude Code yerel ayarlari (launch.json vb.)
+.claude/
